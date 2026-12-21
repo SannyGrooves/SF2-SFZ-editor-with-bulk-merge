@@ -234,6 +234,12 @@ class ZoneTable(QWidget):
                 if c == 0:
                     it.setBackground(QColor(50, 56, 70))
                 t.setItem(r, c, it)
+        # fit columns to their header text (sample / instrument names), within limits
+        fm = t.horizontalHeader().fontMetrics()
+        for c in range(t.columnCount()):
+            label = t.horizontalHeaderItem(c).text()
+            width = max(fm.horizontalAdvance(line) for line in label.split("\n")) + 24
+            t.setColumnWidth(c, max(100, min(240, width)))
         self._filling = False
 
     def _apply(self, cells: list[tuple[int, int]], text: str | None) -> list[str]:

@@ -1,80 +1,129 @@
-# SF Forge — SF2 / SFZ editor & bulk bank combiner
+# SF Forge: combine hundreds of SF2 and SFZ soundfonts into one bank
 
-SF Forge opens many **SF2, SF3 and SFZ** soundfonts at once, lets you edit them, and
-**combines everything you tick into ONE big SF2 bank or ONE SFZ bank** for soundfont
-players such as FluidSynth, LinuxSampler, sfizz, Sforzando, Polyphone and DAW SF2 players.
+SF Forge opens whole folders of **SF2, SF3 and SFZ** soundfonts at once, lets you edit
+them, and **combines the presets you tick into ONE SF2 bank or ONE SFZ bank**. Bank and
+program numbers come out clean, and every duplicate sample is stored once. It writes
+standard SoundFont 2.01/2.04 and SFZ files, the formats read by players such as
+FluidSynth, LinuxSampler, sfizz and Sforzando.
 
-Its design follows [Polyphone](https://github.com/davy7125/polyphone) (see
-[How it relates to Polyphone](#how-it-relates-to-polyphone)), rewritten in Python with
-bulk merging as the main feature.
+![SF Forge editor: six open banks with tick boxes in the workspace tree, and the Grand Piano instrument's generator × zone table](docs/images/editor-instrument.png)
 
-## Features
+## Highlights
 
-**Bulk import**
-- Open any number of `.sf2` / `.sf3` / `.sfz` files, or a whole folder tree (recursive),
-  from the toolbar, the command line, or by dragging files and folders onto the window.
-- SF2 sample data is memory-mapped, not copied, so a 6 GB folder of banks opens in seconds.
-- SFZ import handles `<control>/<global>/<master>/<group>/<region>` inheritance,
-  `#define`, `#include`, `default_path`, note names (`c#4`), comments, sample paths with
-  spaces, Windows `\` paths, and case-insensitive path matching.
-- Stereo WAV/FLAC samples become linked left/right SF2 samples. 24-bit audio is kept
-  (SF2 `sm24` chunk).
+Measured on one Windows PC with a folder of 90 free GM/GS soundfonts:
 
-**Combine into one bank (main feature)**
-- Tick whole banks or single presets in the workspace tree, then press **Combine**.
-- Preset numbering, so no two presets collide:
-  - `per-file-bank` (default): each source file, and each bank inside it, gets its own bank number
-  - `keep`: keep the original bank:program numbers and move only the presets that collide
-  - `sequential`: number every preset 0..127, then continue in the next bank
-  - Drum kits stay in bank 128 (optional).
-- Identical samples and instruments are stored once (content hashing), so combining
-  several versions of a GM bank does not duplicate the shared audio.
-- **SF2 output**: one `.sf2` file. If the result goes over the SF2 format limits (65,535
-  zones, generators or samples, or 4 GB), it is split into `name_part1.sf2`,
-  `name_part2.sf2`, … unless you turn auto-split off.
-- **SFZ output**, three layouts:
-  - `folder`: one `.sfz` per preset plus a shared `samples/` folder. Works in every SFZ player.
-  - `single-programs`: ONE `.sfz` with every preset as a `<master>` block, chosen by MIDI
-    program change (`loprog`/`hiprog`).
-  - `single-keyswitch`: ONE `.sfz`, presets chosen by keyswitches (`sw_last` with `sw_label`).
-- A merge report lists each preset's new `bank:program` number and the file it came from.
+| | |
+|---|---|
+| **90 banks, 6.4 GB, 16,508 presets** | open in the editor in under 7 seconds |
+| **About 1 minute** | to combine all 90 into SF2, with no bank/program collisions |
+| **37,710 duplicate samples** | found and stored only once |
+| **46% fewer instrument generators** | after the lossless clean-up; every preset sounds the same |
+| **640 of 640** | randomly checked output samples bit-identical to their source |
 
-**Editor** (Polyphone-style)
-- Workspace tree: banks → presets / instruments / samples.
-- Preset and instrument pages show a **generator × zone table** with a global column.
-  Values use real units (`0.25 s`, `-3 dB`, `C2-G4`, `2000 Hz`). Select many cells and
-  set or clear them in one go. Add and remove zones.
-- Sample page: name, sample rate, root key, pitch correction, loop points, waveform view
-  with the loop marked, and playback.
-- Bank info (name, author, copyright, comment…), *remove unused elements*, delete elements.
-- Undo / redo for every edit, Save / Save as SF2 / Export as SF2 or SFZ.
+- **Bulk import**: files, whole folder trees, or drag & drop. SF2 sample data is
+  memory-mapped, not copied.
+- **No collisions**: three numbering strategies, drum kits kept in bank 128, and a report
+  of every preset that moved.
+- **Four output layouts**: one `.sf2`; an SFZ folder; one `.sfz` switched by program
+  change; one `.sfz` switched by keyswitches.
+- **Never stuck at format limits**: an SF2 has room for at most 65,535 zones/generators and 4 GB.
+  Bigger banks are optimized losslessly and, if still too big, split into `_part1`,
+  `_part2`, … files. Polyphone refuses to save such a bank.
+- **A real editor**: Polyphone-style generator × zone tables, sample waveform with loop
+  points and playback, undo/redo.
+
+A product page lives in [`docs/index.html`](docs/index.html). Turn on GitHub Pages with
+the `docs/` folder as its source to publish it.
+
+## Screenshots
+
+| Combine dialog | Combined bank in the editor |
+|---|---|
+| ![Combine dialog with numbering options, deduplication, optimizer and SF2 output](docs/images/combine-sf2.png) | ![The combined bank open in the editor: ten renumbered presets and the merge report](docs/images/combined-bank.png) |
+| **Sample page** | **Single-file SFZ output** |
+| ![Sample page: stereo pad sample with its waveform and loop region](docs/images/editor-sample.png) | ![Combine dialog set to one .sfz file selected by MIDI program change](docs/images/combine-sfz.png) |
+
+The banks in the screenshots are synthesized demo files made by `tools/demo_assets.py`;
+`tools/make_screenshots.py` re-renders every image.
 
 ## Install
 
-Python 3.10 or newer.
+You need Python 3.10 or newer.
 
 ```powershell
+git clone https://github.com/SannyGrooves/SF2-SFZ-editor-with-bulk-merge.git
+cd SF2-SFZ-editor-with-bulk-merge
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-`numpy` is the only requirement for the command line. `PySide6-Essentials` is needed for
-the GUI, and `soundfile` for FLAC/OGG/AIFF samples in SFZ libraries and for SF3 banks.
+On macOS or Linux, use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.
+`numpy` is the only requirement for the command line. The editor needs `PySide6-Essentials`,
+and `soundfile` handles FLAC/OGG/AIFF samples in SFZ libraries and SF3 banks.
 
-## Run the editor
+## How to use the editor
+
+Start it:
 
 ```powershell
 .\.venv\Scripts\python.exe -m sfforge
 ```
 
-You can also double-click `run_gui.pyw`, or run `python -m sfforge gui file1.sf2 folder/`.
+You can also double-click `run_gui.pyw`, or open files straight away with
+`python -m sfforge gui MyBank.sf2 D:\SFZ`.
 
-Typical workflow: **Import folder…** → untick what you don't want (the filter box helps) →
-**Combine ticked → one bank** → choose numbering, SF2 or SFZ, and where to save →
-**Combine & export**. You can also pick **Combine & open in editor** to fine-tune the
-merged bank before saving it.
+### Combine many soundfonts into one bank
 
-## Command line
+1. **Open your soundfonts.** Use **Open files** (any mix of `.sf2`, `.sf3`, `.sfz`), or
+   **Import folder** to load everything in a folder and its sub-folders. You can also drag
+   files and folders onto the window. Each file appears as a bank in the workspace tree.
+2. **Tick what you want.** Every bank and every preset has a tick box, and all are ticked
+   when they open. Untick a bank to drop all its presets, or untick single presets. The
+   **Filter presets…** box searches across all open banks; ticking a bank while a filter is
+   active ticks only the presets you can see. The counter under the tree shows how many
+   presets will be combined.
+3. **Press Combine ticked → one bank** (`Ctrl+M`) and choose:
+   - **Bank name** for the new bank.
+   - **Preset numbering**:
+     - *One bank number per source file* (recommended): file 1 → bank 0, file 2 → bank 1, …
+     - *Keep original bank/program*: only presets that clash move to the next free slot.
+     - *Renumber everything*: 0 to 127, then the next bank.
+   - **Keep drum kits in bank 128**, **store identical samples / instruments once** and
+     **optimize generators** are on by default. Leave them on unless you have a reason not to.
+   - **Output**:
+     - *SF2 bank*: one `.sf2` file, auto-split if it exceeds the SF2 limits.
+     - *SFZ, folder*: one `.sfz` per preset + `samples/`. Works in every SFZ player.
+     - *SFZ, ONE file, program change*: every preset as a `<master>` block with `loprog`/`hiprog`.
+     - *SFZ, ONE file, keyswitches*: every preset selected by a low key (`sw_last`), starting
+       at the key you choose.
+   - **Sample resolution**: keep the source resolution, or force 16-bit (smallest, most
+     compatible) or 24-bit.
+4. Click **Combine & export** to write the files now. **Combine & open in editor** opens
+   the new bank in the workspace first, so you can check or rename presets, then
+   **Save as SF2** or **Export**.
+
+The new bank's page lists what happened: how many presets, instruments and samples, the
+duplicates removed, and the presets that were renumbered.
+
+### Edit a bank
+
+- **Bank** (click the bank row): name, author, copyright, comment, import notes,
+  and *Remove unused instruments & samples*.
+- **Preset / instrument**: name, bank and program, and a table with one column per zone
+  (plus *Global*). Type values with units, such as `0.5 s`, `-3 dB`, `C2-G4` or
+  `2000 Hz`. A plain number is taken as the raw SF2 value. To change many cells at once,
+  select them, type a value in the box above the table, and click **Set selected cells**.
+  **Add zones…** and **Remove selected zones** change the zone list.
+- **Sample**: name, sample rate, root key, pitch correction, loop start/end, the waveform
+  with the loop marked, and **Play** / **Stop**.
+- **Undo / redo** (`Ctrl+Z` / `Ctrl+Y`) covers every edit. **Delete** removes the selected
+  preset, instrument or sample. **Tools → Optimize generators** cleans up a bank
+  losslessly. **Tools → SFZ import options** controls keyswitch splitting, release
+  triggers and round robins.
+- **Save** (`Ctrl+S`) writes an SF2 back to its file. **Export** (`Ctrl+E`) writes SF2 or
+  SFZ, either the whole bank or only its ticked presets.
+
+## How to use the command line
 
 ```powershell
 # What's inside?
@@ -91,10 +140,14 @@ python -m sfforge merge a.sf2 b.sfz c.sf2 -o out\Combined --layout folder
 python -m sfforge merge D:\SFZ -o out\Combined\Combined.sfz --layout single-keyswitch --keyswitch-start 0
 ```
 
-Useful `merge` options: `--numbering per-file-bank|keep|sequential`, `--start-bank N`,
-`--no-drum-bank`, `--no-dedupe`, `--prefix-names`, `--bits 16|24`, `--no-split`,
-`--name "Bank name"`. SFZ import options: `--no-keyswitch-split`, `--release-triggers`,
-`--all-round-robins`.
+The output type follows `-o`: a name ending in `.sf2` writes SF2. A folder writes SFZ
+(folder layout). A name ending in `.sfz` writes one SFZ file (program change unless you
+pass `--layout single-keyswitch`).
+
+`merge` options: `--numbering per-file-bank|keep|sequential`, `--start-bank N`,
+`--no-drum-bank`, `--no-dedupe`, `--no-optimize`, `--prefix-names`, `--bits 16|24`,
+`--no-split`, `--name "Bank name"`, `--report file.txt`, `-v`. SFZ import options:
+`--no-keyswitch-split`, `--release-triggers`, `--all-round-robins`.
 
 ## How SFZ and SF2 are mapped
 
@@ -116,8 +169,8 @@ Useful `merge` options: `--numbering per-file-bank|keep|sequential`, `--start-ba
 | `trigger=release`, `lorand/hirand`, `seq_position` | skipped by default | SF2 cannot do them; each skip is listed in the import notes |
 
 SF2 → SFZ export works the other way round. Preset-level generators are added to the
-instrument values, as the SF2 spec defines. Linked stereo pairs become a single stereo WAV
-region. Modulators other than velocity→volume are reported as not exported.
+instrument values, as the SF2 spec defines. Linked stereo pairs become a single stereo
+WAV region. Modulators other than velocity→volume are reported as not exported.
 
 ## Tests
 
@@ -125,19 +178,15 @@ region. Modulators other than velocity→volume are reported as not exported.
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Checked at scale with 90 real GM/GS banks (6.4 GB, 16,508 presets): the GUI opens all of
-them in a few seconds. `sfforge merge` combines them in about a minute, storing 37,710
-duplicate samples once and removing 634,654 redundant generators without changing the
-sound. Because the SF2 format allows at most 65,535 instrument generators per file, the
-result is 16 `.sf2` parts with no bank/program collisions between them. A random
-sample of 640 output samples was bit-identical to the source audio. For comparison,
-Polyphone refuses to save a bank that exceeds these limits.
-
-The tests check: SF2 read→write round trips (identical structure and bit-identical audio),
-SFZ import of every supported feature, SFZ export and re-import, stereo and 24-bit
-handling, all three single-file/folder layouts, merge numbering and deduplication,
-splitting at the SF2 limits, saving over a file whose samples are still memory-mapped,
-and a headless run of the GUI (open, edit, undo/redo, combine, save).
+The 18 tests cover:
+- SF2 read → write round trips, with identical structure and bit-identical audio
+- SFZ import of every supported feature, plus SFZ export and re-import
+- stereo and 24-bit samples
+- all SFZ layouts
+- merge numbering and deduplication, and proof that the optimizer is lossless
+- splitting at the SF2 limits
+- saving over a file whose samples are still memory-mapped
+- a headless run of the GUI: open, edit, undo/redo, combine, save
 
 ## Project layout
 
@@ -152,26 +201,33 @@ sfforge/
     audio.py       WAV reader/writer with smpl loops; FLAC/OGG via soundfile
     importer.py    bulk file/folder scanning
     merge.py       combine banks, dedupe, renumber, SF2-limit splitting
+    optimize.py    lossless generator optimizer
     export.py      save as SF2 (auto-split) or SFZ
   gui/             PySide6 editor (main window, editor pages, combine dialog)
   cli.py           command line
+tools/
+  demo_assets.py      synthesized demo library (used for screenshots)
+  make_screenshots.py renders docs/images from the real GUI, offscreen
+docs/
+  index.html       product page (GitHub Pages ready)
+  images/          screenshots
 tests/
 ```
 
 ## How it relates to Polyphone
 
-Polyphone (C++/Qt, GPL-3.0) is a full soundfont editor with synthesis, recording, and many
-editing tools. SF Forge borrows its data model and its conversion rules, written fresh in
-Python. No Polyphone source code is copied.
+Polyphone (C++/Qt, GPL-3.0) is a full soundfont editor with synthesis, recording, and
+many editing tools. SF Forge follows its data model and conversion rules, written fresh
+in Python. No Polyphone source code is copied.
 
 | Polyphone | SF Forge |
 |---|---|
-| `core/model` – soundfont / sample / instrument / preset / division | `core/model.py` (object references instead of indices, which makes merging easy) |
+| `core/model`: soundfont / sample / instrument / preset / division | `core/model.py` (object references instead of indices, which makes merging easy) |
 | `core/input` + `synth_core/sf2reader`, `sfzreader`, `sfzparameterregion` | `sf2_reader.py`, `sfz_reader.py` (same opcode→generator rules, e.g. the EMU 0.4 dB attenuation factor and `one_shot` → long release) |
 | `core/output/sf`, `core/output/sfz` (`conversion_sfz`, `sfzparamlist`, `balanceparameters`) | `sf2_writer.py`, `sfz_writer.py` (preset + instrument flattening, stereo pairing) |
 | `core/action*` undo/redo | `BankDoc` snapshot undo/redo |
 | `editor/` table pages | `gui/editors.py` generator × zone tables |
-| one soundfont per tab; elements copied between soundfonts by drag & drop | **bulk merge engine**: dedupe, renumbering strategies, SF2 limit splitting, single-file SFZ banks |
+| one soundfont per tab; elements copied between soundfonts by drag & drop | **bulk merge engine**: dedupe, renumbering strategies, lossless optimizer, SF2 limit splitting, single-file SFZ banks |
 
 Not included (yet): a built-in synthesizer or MIDI keyboard, sample editing tools
 (trim, loop finder, EQ), modulator editing, and DLS/sfArk/GrandOrgue import.
