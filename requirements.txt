@@ -1,0 +1,4 @@
+numpy>=1.23
+PySide6-Essentials>=6.5
+soundfile>=0.12
+pytest>=7

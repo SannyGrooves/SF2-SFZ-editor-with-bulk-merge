@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sfforge"
+version = "1.0.0"
+description = "SF2/SF3/SFZ soundfont editor with bulk import and combining into one big SF2 or SFZ bank"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.23",
+]
+
+[project.optional-dependencies]
+gui = ["PySide6-Essentials>=6.5"]
+audio = ["soundfile>=0.12"]          # FLAC / OGG / AIFF samples in SFZ, SF3 banks
+all = ["PySide6-Essentials>=6.5", "soundfile>=0.12"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+sfforge = "sfforge.cli:main"
+
+[project.gui-scripts]
+sfforge-gui = "sfforge.gui.app:main"
+
+[tool.setuptools.packages.find]
+include = ["sfforge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
