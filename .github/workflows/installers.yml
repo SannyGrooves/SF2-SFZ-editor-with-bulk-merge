@@ -179,7 +179,14 @@ jobs:
           # The tag may come from a release that was made on GitHub first: then fill that one in.
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" files/* --clobber
-            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file installers/README.md \
+            # README first, then whatever was already written there (such as screenshots)
+            gh release view "$GITHUB_REF_NAME" --json body --jq .body > old.md
+            cp installers/README.md notes.md
+            if ! grep -qF "$(head -n 1 installers/README.md)" old.md; then
+              { echo; cat old.md; } >> notes.md
+              gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+            fi
+            gh release edit "$GITHUB_REF_NAME" --title "$title" \
               --draft=false --prerelease=false --latest
           else
             gh release create "$GITHUB_REF_NAME" files/* --verify-tag --title "$title" \
