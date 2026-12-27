@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=SF Forge
+GenericName=Soundfont Editor
+Comment=Edit SF2 and SFZ soundfonts and combine them into one bank
+Exec=sf-forge %F
+Icon=sf-forge
+Terminal=false
+Categories=AudioVideo;Audio;AudioVideoEditing;
+MimeType=audio/x-sfforge-soundfont;audio/x-sfforge-sfz;
+Keywords=soundfont;sf2;sf3;sfz;sampler;

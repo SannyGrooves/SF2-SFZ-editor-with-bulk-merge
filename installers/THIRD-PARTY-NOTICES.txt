@@ -1,0 +1,18 @@
+SF Forge: https://github.com/SannyGrooves/SF2-SFZ-editor-with-bulk-merge
+
+The SF Forge installers include these unmodified third-party components. Each stays
+under its own license. The license texts are in the "licenses" folder next to this file.
+
+Qt 6 and Qt for Python (PySide6, shiboken6)   LGPL-3.0        https://www.qt.io/  https://code.qt.io/cgit/pyside/
+FFmpeg libraries (used by Qt Multimedia)      LGPL-2.1+       https://ffmpeg.org/
+libsndfile (used by soundfile)                LGPL-2.1+       https://libsndfile.github.io/libsndfile/
+soundfile                                     BSD-3-Clause    https://github.com/bastibe/python-soundfile
+cffi                                          MIT             https://github.com/python-cffi/cffi
+NumPy                                         BSD-3-Clause    https://numpy.org/
+Python                                        PSF-2.0         https://www.python.org/
+PyInstaller bootloader                        GPL-2.0 with an exception that allows any use of the
+                                              programs it packs          https://pyinstaller.org/
+
+Qt, FFmpeg and libsndfile are separate shared libraries in the application folder, so you
+can replace them with your own builds. Their source code is at the addresses above; the
+exact versions are listed in installers/requirements-build.txt in the SF Forge repository.

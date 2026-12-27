@@ -48,6 +48,12 @@ The banks in the screenshots are synthesized demo files made by `tools/demo_asse
 
 ## Install
 
+Download an installer for Windows, macOS or Linux from the
+[latest release](https://github.com/SannyGrooves/SF2-SFZ-editor-with-bulk-merge/releases/latest).
+[`installers/README.md`](installers/README.md) explains each one.
+
+### Run from source
+
 You need Python 3.10 or newer.
 
 ```powershell
@@ -208,6 +214,7 @@ sfforge/
 tools/
   demo_assets.py      synthesized demo library (used for screenshots)
   make_screenshots.py renders docs/images from the real GUI, offscreen
+installers/        Windows, macOS and Linux installers (see installers/BUILDING.md)
 docs/
   index.html       product page (GitHub Pages ready)
   images/          screenshots

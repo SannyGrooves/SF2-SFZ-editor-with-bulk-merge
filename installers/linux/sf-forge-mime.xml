@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="audio/x-sfforge-soundfont">
+    <comment>SoundFont bank</comment>
+    <glob pattern="*.sf2"/>
+    <glob pattern="*.sf3"/>
+  </mime-type>
+  <mime-type type="audio/x-sfforge-sfz">
+    <comment>SFZ instrument</comment>
+    <glob pattern="*.sfz"/>
+  </mime-type>
+</mime-info>
