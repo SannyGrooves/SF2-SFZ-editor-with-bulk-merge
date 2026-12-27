@@ -26,7 +26,7 @@ jobs:
       matrix:
         include:
           - { name: Windows, os: windows-2022 }
-          - { name: macOS-Apple-Silicon, os: macos-15, pip_platform: macosx_12_0_arm64 }
+          - { name: macOS-Apple-Silicon, os: macos-26, pip_platform: macosx_12_0_arm64 }
           - { name: macOS-Intel, os: macos-15-intel, pip_platform: macosx_12_0_x86_64 }
           - { name: Linux, os: ubuntu-22.04 }
     steps:
@@ -175,5 +175,13 @@ jobs:
         run: |
           cp installers/README.md files/README.md
           (cd files && sha256sum -- *.exe *.dmg *.deb *.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" files/* --verify-tag \
-            --title "SF Forge ${GITHUB_REF_NAME#v}" --notes-file installers/README.md
+          title="SF Forge ${GITHUB_REF_NAME#v}"
+          # The tag may come from a release that was made on GitHub first: then fill that one in.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" files/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file installers/README.md \
+              --draft=false --prerelease=false --latest
+          else
+            gh release create "$GITHUB_REF_NAME" files/* --verify-tag --title "$title" \
+              --notes-file installers/README.md
+          fi
