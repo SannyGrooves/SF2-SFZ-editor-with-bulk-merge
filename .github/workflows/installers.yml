@@ -104,7 +104,8 @@ jobs:
           # every program and library must run on macOS 12
           find "$app" -type f \( -name '*.dylib' -o -name '*.so' -o -perm +111 \) -print0 | while IFS= read -r -d '' f; do
             vtool -arch "$(uname -m)" -show-build "$f" 2>/dev/null | awk -v f="$f" '
-              ($1 == "minos" || $1 == "version") && $2 + 0 > 12 { print "needs macOS " $2 ": " f }'
+              $1 == "cmd" { old = ($2 == "LC_VERSION_MIN_MACOSX") }
+              ($1 == "minos" || (old && $1 == "version")) && $2 + 0 > 12 { print "needs macOS " $2 ": " f }'
           done | tee too-new.txt
           test ! -s too-new.txt
           python installers/test_install.py "$app/Contents/MacOS/sfforge" "$app/Contents/MacOS/SF Forge" screenshot.png

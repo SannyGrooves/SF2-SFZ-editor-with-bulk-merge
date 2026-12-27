@@ -32,8 +32,17 @@ cli = Analysis([os.path.join(HERE, "launch_cli.py")], **opts)
 # Parts Qt drags in that SF Forge never uses. The GTK theme would also mix the build machine's
 # GTK with the user's; without it Qt uses the desktop's own file dialog through its portal.
 UNUSED = re.compile(r"Qt6?(Quick|Qml|Pdf|VirtualKeyboard)|qpdf|qtvirtualkeyboard|qgtk3|libg[td]k-3", re.I)
+
+
+def needed(entry):
+    # Look at every folder in the path, not just the file name: on macOS each Qt part is a
+    # QtXyz.framework folder. A half-removed framework makes the app's signature invalid.
+    return not any(UNUSED.search(part) for part in re.split(r"[\\/]", entry[0]))
+
+
 for analysis in (gui, cli):
-    analysis.binaries = [b for b in analysis.binaries if not UNUSED.search(os.path.basename(b[0]))]
+    analysis.binaries = [b for b in analysis.binaries if needed(b)]
+    analysis.datas = [d for d in analysis.datas if needed(d)]
 
 version_info = None
 if WIN:

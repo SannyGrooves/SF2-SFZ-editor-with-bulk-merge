@@ -17,7 +17,16 @@ if [[ -n "${CODESIGN_IDENTITY:-}" ]]; then
   codesign --force --deep --options runtime --timestamp \
     --entitlements "$root/installers/macos/entitlements.plist" --sign "$CODESIGN_IDENTITY" "$app"
 fi
-codesign --verify --deep --strict "$app"
+# codesign only says "No such file or directory" for these two, so name the culprit first.
+broken=$(find "$app" -type l ! -exec test -e {} \; -print
+  find "$app" -type d -name '*.framework' | while IFS= read -r fw; do
+    [[ -e "$fw/$(basename "$fw" .framework)" ]] || echo "$fw (its program file is missing)"
+  done)
+if [[ -n $broken ]]; then
+  printf 'Incomplete app bundle:\n%s\n' "$broken" >&2
+  exit 1
+fi
+codesign --verify --deep --strict --verbose=2 "$app"
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
