@@ -1,0 +1,29 @@
+# One-time job on a temporary branch: commit the tested Windows installer to main.
+name: Add Windows installer
+on:
+  push:
+    branches: [add-windows-installer]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  add:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer-Windows
+          run-id: 52189865031
+          github-token: ${{ github.token }}
+          path: installers/windows
+      - run: |
+          ls -l installers/windows
+          sha256sum installers/windows/*.exe
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add installers/windows/*.exe
+          git commit -m "Add the SF Forge 1.0.0 Windows installer"
+          git push origin HEAD:main
